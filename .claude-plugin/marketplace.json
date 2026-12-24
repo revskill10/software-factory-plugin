@@ -1,0 +1,13 @@
+{
+  "name": "software-factory-plugin",
+  "owner": { "name": "revskill10" },
+  "metadata": { "description": "Claude Code plugins that work in any software project." },
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./",
+      "description": "A commit waits for the project's own checks, and git commands that lose work are refused.",
+      "category": "development"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Checks before a commit, and a guard against git commands that lose work. Both are off without a factory.json.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.mjs"],
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

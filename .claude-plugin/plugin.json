@@ -1,0 +1,9 @@
+{
+  "name": "factory",
+  "displayName": "Factory",
+  "version": "0.1.0",
+  "description": "A commit waits for the project's own checks, and git commands that lose work are refused. Any language; off until the project has a factory.json.",
+  "author": { "name": "revskill10" },
+  "homepage": "https://github.com/revskill10/software-factory-plugin",
+  "keywords": ["checks", "git", "commit", "safety"]
+}
