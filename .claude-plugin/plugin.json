@@ -1,10 +1,10 @@
 {
   "name": "factory",
   "displayName": "Factory",
-  "version": "0.1.1",
-  "description": "A commit waits for the project's own checks, and git commands that lose work are refused. Any language; off until the project has a factory.json.",
+  "version": "0.2.0",
+  "description": "From an idea to a checked and reviewed change: specification, plan, locked tests, checks, independent review. A commit waits for the project's own checks. Any language.",
   "author": { "name": "revskill10" },
   "homepage": "https://github.com/revskill10/software-factory-plugin",
   "license": "MIT",
-  "keywords": ["checks", "git", "commit", "safety"]
+  "keywords": ["specification", "review", "checks", "git", "commit", "safety"]
 }

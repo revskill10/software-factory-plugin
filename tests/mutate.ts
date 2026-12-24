@@ -2,11 +2,11 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { files } from "./mutations.json";
+import { files, tests } from "./mutations.json";
 
 const copy = mkdtempSync(join(tmpdir(), "factory-mutate-"));
 cpSync(join(import.meta.dir, ".."), copy, { recursive: true, filter: (path) => basename(path) !== ".git" });
-const passes = (): boolean => Bun.spawnSync([process.execPath, "test", "tests/factory.test.ts"], { cwd: copy, stdout: "ignore", stderr: "ignore" }).exitCode === 0;
+const passes = (): boolean => Bun.spawnSync([process.execPath, "test", ...tests], { cwd: copy, stdout: "ignore", stderr: "ignore" }).exitCode === 0;
 
 try {
   if (!passes()) throw new Error("the tests fail without a planted fault");

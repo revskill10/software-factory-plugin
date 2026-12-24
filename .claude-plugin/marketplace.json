@@ -6,7 +6,7 @@
     {
       "name": "factory",
       "source": "./",
-      "description": "A commit waits for the project's own checks, and git commands that lose work are refused.",
+      "description": "From an idea to a checked and reviewed change: specification, plan, locked tests, checks, independent review.",
       "category": "development"
     }
   ]

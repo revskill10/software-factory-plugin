@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { losesWork } from "./guard.mjs";
+import { readJournal, resultFor, snapshotOf } from "./journal.mjs";
 import { approvalLine, FILE, isApproved, listed, projectAt } from "./project.mjs";
 import { runCheck } from "./run.mjs";
 import { gitCommands } from "./shell.mjs";
@@ -21,7 +22,10 @@ const refusal = async (/** @type {any} */ input, /** @type {ReturnType<typeof pr
   const { project } = found;
   const lost = project.guard === "off" ? [] : git.filter((g) => losesWork(g) !== null).map((g) => `  git ${[g.sub, ...g.args].join(" ")}: ${losesWork(g)}`);
   if (lost.length > 0) return `refused, because others may be working in this folder:\n${lost.join("\n")}\nIf it is really needed, ask the person to run it. Do not reach the same result another way.`;
-  if (!commits || project.checks.length === 0) return null;
+  if (!commits) return null;
+  if (project.review === "required" && resultFor(readJournal(project.root), "review", snapshotOf(project.root)) !== true)
+    return `no commit: ${FILE} asks for a review of exactly these files, and there is none that passed. See the next step with: af status`;
+  if (project.checks.length === 0) return null;
 
   const data = process.env.CLAUDE_PLUGIN_DATA ?? "";
   if (data === "") return "Claude Code gave no data folder, so the approvals cannot be read. Update Claude Code.";

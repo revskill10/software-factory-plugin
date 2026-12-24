@@ -17,16 +17,17 @@ const rootFrom = (start) => {
 /** What is wrong with the file's content, or null. @param {any} file */
 const fault = (file) => {
   if (typeof file !== "object" || file === null || Array.isArray(file)) return "it must hold one object";
-  const { checks = [], guard = "off", seconds = MOST_SECONDS, ...rest } = file;
+  const { checks = [], guard = "off", review = "off", seconds = MOST_SECONDS, ...rest } = file;
   if (Object.keys(rest).length > 0) return `it does not know ${Object.keys(rest).join(", ")}`;
   if (!Array.isArray(checks) || checks.some((c) => typeof c !== "string" || c.trim() === "")) return '"checks" must be a list of commands';
   if (guard !== "off" && guard !== "shared") return '"guard" must be "shared" or "off"';
+  if (review !== "off" && review !== "required") return '"review" must be "required" or "off"';
   if (typeof seconds !== "number" || !(seconds > 0 && seconds <= MOST_SECONDS)) return `"seconds" must be a number above 0, at most ${MOST_SECONDS}`;
   return null;
 };
 
 /**
- * @typedef {{ root: string, checks: string[], guard: "shared" | "off", seconds: number, id: string }} Project
+ * @typedef {{ root: string, checks: string[], guard: "shared" | "off", review: "required" | "off", seconds: number, id: string }} Project
  * @param {string} start
  * @returns {{ kind: "none" } | { kind: "broken", root: string, why: string } | { kind: "ready", project: Project }}
  */
@@ -41,10 +42,10 @@ export const projectAt = (start) => {
   }
   const why = fault(file);
   if (why !== null) return { kind: "broken", root, why };
-  const { checks = [], guard = "off", seconds = MOST_SECONDS } = file;
+  const { checks = [], guard = "off", review = "off", seconds = MOST_SECONDS } = file;
   // The approval is for these commands in this folder: one changed letter gives another id.
   const id = createHash("sha256").update(JSON.stringify([root, checks])).digest("hex").slice(0, 32);
-  return { kind: "ready", project: { root, checks, guard, seconds, id } };
+  return { kind: "ready", project: { root, checks, guard, review, seconds, id } };
 };
 
 /** @param {string} data @param {string} id */

@@ -1,0 +1,3 @@
+#!/bin/sh
+# On the PATH of Claude's shell while the plugin is on.
+exec node "$(dirname "$0")/../scripts/af.mjs" "$@"

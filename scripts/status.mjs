@@ -11,6 +11,6 @@ else if (found.kind === "broken") console.log(`${FILE} in ${found.root} cannot b
 else {
   const { project } = found;
   const line = approvalLine(dirname(fileURLToPath(import.meta.url)), data, project);
-  console.log(`Project: ${project.root}\nGuard: ${project.guard}\nChecks before a commit, at most ${project.seconds} s together:\n${listed(project) || "  none"}`);
+  console.log(`Project: ${project.root}\nGuard: ${project.guard}\nReview before a commit: ${project.review}\nChecks before a commit, at most ${project.seconds} s together:\n${listed(project) || "  none"}`);
   if (project.checks.length > 0) console.log(isApproved(data, project) ? "Approved on this machine." : `Not approved on this machine. A person who agrees types:\n${line}`);
 }

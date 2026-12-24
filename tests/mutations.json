@@ -1,6 +1,6 @@
 {
   "suite": "the factory plugin",
-  "tests": ["tests/factory.test.ts"],
+  "tests": ["tests/factory.test.ts", "tests/af.test.ts"],
   "files": [
     {
       "path": "scripts/hook.mjs",
@@ -9,7 +9,8 @@
         { "name": "Claude may approve by itself", "from": "if (command.includes(\"approve.mjs\"))", "to": "if (false)" },
         { "name": "a failed check lets the commit through", "from": "if (!result.ok)", "to": "if (false)" },
         { "name": "a file that cannot be read lets the commit through", "from": "if (found.kind === \"broken\") return commits ?", "to": "if (found.kind === \"broken\") return false ?" },
-        { "name": "the guard works in a folder that is not shared", "from": "project.guard === \"off\" ? []", "to": "false ? []" }
+        { "name": "the guard works in a folder that is not shared", "from": "project.guard === \"off\" ? []", "to": "false ? []" },
+        { "name": "a commit without the review it needs", "from": "project.review === \"required\" &&", "to": "false &&" }
       ]
     },
     {
@@ -21,7 +22,9 @@
     },
     {
       "path": "scripts/approve.mjs",
-      "mutations": [{ "name": "an old line approves changed commands", "from": "else if (found.project.id !== id)", "to": "else if (false)" }]
+      "mutations": [
+        { "name": "an old line approves changed commands", "from": "else if (found.project.id !== id)", "to": "else if (false)" }
+      ]
     },
     {
       "path": "scripts/run.mjs",
@@ -44,6 +47,41 @@
       "mutations": [
         { "name": "a file named like an option counts as the option", "from": "args.includes(\"--\") ? args.slice(0, args.indexOf(\"--\")) : args", "to": "args" },
         { "name": "a forced push by a plus sign passes", "from": "x.startsWith(\"+\") || ", "to": "" }
+      ]
+    },
+    {
+      "path": "scripts/feature.mjs",
+      "mutations": [
+        { "name": "a TODO is no fault", "from": "l.raw.includes(\"TODO\")", "to": "false" },
+        { "name": "an open question is passed over", "from": "if (spec.questions.length > 0) return", "to": "if (false) return" },
+        { "name": "a law without a task is no fault", "from": "spec.promises.filter((p) => !proven.has(p.id))", "to": "spec.promises.filter(() => false)" },
+        { "name": "a circle of needs is no fault", "from": "...circular(tasks).map", "to": "...[].map" },
+        { "name": "a task starts before its needs", "from": "t.needs.every((n) => tasks.some((o) => o.id === n && o.done))", "to": "true" },
+        { "name": "code comes before the test", "from": "task.test !== null && !locked(task.test)", "to": "false" },
+        { "name": "a test may lie outside the project", "from": "tasks.filter((t) => t.test !== null && !inside(t.test))", "to": "tasks.filter(() => false)" },
+        { "name": "failed checks go on to the review", "from": "if (!verified) return", "to": "if (false) return" },
+        { "name": "a review that asks for changes is passed over", "from": "if (!reviewed) return", "to": "if (false) return" },
+        { "name": "text in a code block counts", "from": "else if (!fenced && raw.trim() !== \"\")", "to": "else if (raw.trim() !== \"\")" }
+      ]
+    },
+    {
+      "path": "scripts/journal.mjs",
+      "mutations": [
+        { "name": "a result counts for other files", "from": "e.type === type && e.snapshot === snapshot", "to": "e.type === type" },
+        { "name": "the snapshot is taken in the person's own index", "from": "[\"add\", \"-A\", \"--\", \":/\"], { GIT_INDEX_FILE: index }", "to": "[\"add\", \"-A\", \"--\", \":/\"], {}" },
+        { "name": "the first lock counts, not the last", "from": "new Map(events.filter(", "to": "new Map(events.toReversed().filter(" }
+      ]
+    },
+    {
+      "path": "scripts/af.mjs",
+      "mutations": [
+        { "name": "checks run without an approval", "from": "if (!isApproved(data, project)) throw", "to": "if (false) throw" },
+        { "name": "a changed test is verified", "from": "if (changed.length > 0) throw", "to": "if (false) throw" },
+        { "name": "a changed test is locked again without a reason", "from": "before !== undefined && flags[\"--why\"] === undefined", "to": "false" },
+        { "name": "a task is done although its test changed", "from": "task.test !== null && !isLocked(task.test)", "to": "false" },
+        { "name": "a result is kept though the files changed", "from": "if (snapshotOf(root) !== snapshot) throw", "to": "if (false) throw" },
+        { "name": "a review without the checks", "from": "if (resultFor(events, \"verify\", snapshot, name) !== true) throw", "to": "if (false) throw" },
+        { "name": "a verdict on files nobody was given", "from": "if (!existsSync(change)) throw", "to": "if (false) throw" }
       ]
     }
   ]

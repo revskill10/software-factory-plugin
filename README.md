@@ -1,11 +1,14 @@
 # factory
 
-A Claude Code plugin that adds a software factory's quality gate to any project, in any language.
+A Claude Code plugin that takes a feature from an idea to a checked and reviewed change, in any project and any language.
 
-- **A commit waits for the project's own checks.** When Claude is about to commit, the commands in `factory.json` run first. If one fails, the commit is refused, and Claude sees which command failed and the end of its output.
-- **Git commands that lose work are refused**, if the project asks for it: a stash, a hard reset, a forced push, and others like them.
+- **One command knows the next step.** `af next` reads the feature's specification, plan and results, and names what comes next.
+- **A test is locked before the code is written**, so the code has to meet the test and not the other way round.
+- **A result counts only for the exact files it was found on.** One changed letter, and the checks and the review are due again.
+- **A commit waits for the project's own checks.** The commands in `factory.json` run first; a failure stops the commit.
+- **Git commands that lose work are refused**, if the project asks for it.
 
-Without a `factory.json` the plugin does nothing.
+Without a `factory.json` the plugin refuses nothing.
 
 ## What a software factory is
 
@@ -15,17 +18,57 @@ What makes it a factory is not how much is automated. It is that the standard be
 
 | Part of a factory | Here | Who provides it |
 |---|---|---|
-| The order | What you ask for | You |
-| The worker | Claude, writing the code | Claude Code |
+| The order | `tasks/features/<feature>.md`: why, laws, scenarios, open questions | You and Claude |
+| The route | `tasks/plan/<feature>.md`: small tasks, what each proves, and what it waits for | Claude |
+| The worker | Claude, writing tests and code | Claude Code |
 | The written standard | `checks` in `factory.json`, kept in git with the code | Your project |
 | The gate | The checks run, and a failure stops the commit | This plugin |
-| Feedback to the worker | Claude gets the failed command and its output, and can correct the work | This plugin |
-| Safety on the floor | The guard refuses commands that destroy unsaved or shared work | This plugin |
+| The second reader | An agent that can only read, and is told nothing by the writer | This plugin |
+| The record | `.factory/journal.jsonl`: what was locked, checked and reviewed, on which files | This plugin |
 | Control by a person | No check runs on your machine until you have approved its exact text | You, through this plugin |
 
-**This version is the gate, not the whole factory.** It does not plan work, write specifications, review code or start agents. The gate comes first because the other steps are only worth as much as the check at the end of them.
+## Build a feature
 
-## How it works
+Ask Claude: "build reserve-stock with the factory". It follows this order, and `af next` decides when a step is done:
+
+```mermaid
+flowchart LR
+    S[Specification] --> Q{Open questions?}
+    Q -- yes --> P1[You answer] --> S
+    Q -- no --> P[Plan] --> T[Failing test, locked] --> C[Code]
+    C -- next task --> T
+    C -- all done --> V{Checks}
+    V -- fail --> F[Correct] --> V
+    V -- pass --> R{Review}
+    R -- changes --> F
+    R -- pass --> D[Commit]
+```
+
+Claude's shell finds the command `af` by itself. Each answer can also be had as JSON with `--json`; it ends with 0 for yes, 1 for no, 2 for a wrong command.
+
+| Command | What it does |
+|---|---|
+| `af audit` | Which of nine parts of a software factory the project has, by the names of its files |
+| `af tools` | Which useful tools are on this machine: `rg`, `ast-grep`, `jq`, `gh` and others. It installs nothing |
+| `af status`, `af next <feature>` | Every feature and its next step; one feature's next step and why |
+| `af spec new`, `af plan new` | Start the two documents |
+| `af tasks <feature> --ready` | The tasks that can start now |
+| `af trace <feature>` | Each law and scenario, the task that proves it, and its test |
+| `af lock`, `af done` | Keep a failing test as it is; mark a task as done, if its test was not changed |
+| `af verify <feature>` | Run the approved checks and keep the result for exactly these files |
+| `af review <feature>` | Write the change into one file for the reader, and keep the verdict |
+| `af journal` | What was done, when, and on which files |
+
+A task in the plan looks like this. A law that no task proves, or tasks that wait for each other, are faults in the plan:
+
+```markdown
+- [ ] T2: Refuse more than is free
+  proves: L1, S1
+  test: tests/reserve.test.ts
+  needs: T1
+```
+
+## How the gate works
 
 ```mermaid
 flowchart TD
@@ -81,6 +124,7 @@ To switch it off in a project, delete `factory.json`.
 | Key | Meaning | When missing |
 |---|---|---|
 | `checks` | The commands that must pass before a commit, in order | No checks |
+| `review` | `"required"` refuses a commit until exactly these files have passed a review | `"off"` |
 | `guard` | `"shared"` refuses git commands that lose work; `"off"` leaves git alone | `"off"` |
 | `seconds` | How long all checks together may take, at most 570 | 570 |
 
@@ -90,7 +134,8 @@ To switch it off in a project, delete `factory.json`.
 2. A command of the file runs only after a person approved exactly that text, for that folder, on that machine.
 3. A refusal names the command and shows the end of its output.
 4. It prefers no language and no tool.
-5. It never starts an agent.
+5. No hook starts an agent. Claude starts the reviewer only when you asked it to build a feature.
+6. A result of the checks or a review counts only for the exact files it was found on.
 
 ## What it cannot do
 
@@ -99,7 +144,11 @@ To switch it off in a project, delete `factory.json`.
 - An approval covers the text of a command, not what it does. If a script that it names changes later, no new approval is asked for.
 - The checks read the whole folder, not only what is committed, so somebody's unfinished file can stop a commit.
 - If Node.js is missing, nothing is checked, and Claude Code shows only an error line.
+- The journal lies in the project's folder on one machine. It shows an honest worker what is still to do; it is no proof against somebody who edits it.
+- The plugin sees that a test was locked before a task was done, not that it failed first, or that it is a good test. That is the reviewer's work.
+- The step names say what Claude should do. Only the commit is held back by force.
 - When the time for the checks is over, they are stopped and the commit is refused.
+- claude.ai and Cowork do not install a plugin with commands of its own, so it is for Claude Code.
 - It has been tried on Windows only, not yet on macOS or Linux.
 
 ## Work on the plugin
