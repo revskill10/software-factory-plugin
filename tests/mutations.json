@@ -1,0 +1,50 @@
+{
+  "suite": "the factory plugin",
+  "tests": ["tests/factory.test.ts"],
+  "files": [
+    {
+      "path": "scripts/hook.mjs",
+      "mutations": [
+        { "name": "checks run without an approval", "from": "if (!isApproved(data, project)) {", "to": "if (false) {" },
+        { "name": "Claude may approve by itself", "from": "if (command.includes(\"approve.mjs\"))", "to": "if (false)" },
+        { "name": "a failed check lets the commit through", "from": "if (!result.ok)", "to": "if (false)" },
+        { "name": "a file that cannot be read lets the commit through", "from": "if (found.kind === \"broken\") return commits ?", "to": "if (found.kind === \"broken\") return false ?" },
+        { "name": "the guard works in a folder that is not shared", "from": "project.guard === \"off\" ? []", "to": "false ? []" }
+      ]
+    },
+    {
+      "path": "scripts/project.mjs",
+      "mutations": [
+        { "name": "an approval covers other commands of the same project", "from": "JSON.stringify([root, checks])", "to": "JSON.stringify([root])" },
+        { "name": "an unknown key is passed over", "from": "if (Object.keys(rest).length > 0)", "to": "if (false)" }
+      ]
+    },
+    {
+      "path": "scripts/approve.mjs",
+      "mutations": [{ "name": "an old line approves changed commands", "from": "else if (found.project.id !== id)", "to": "else if (false)" }]
+    },
+    {
+      "path": "scripts/run.mjs",
+      "mutations": [
+        { "name": "a check stopped for its time counts as passed", "from": "done(late ? \"did not finish in time\" : why);", "to": "done(late ? null : why);" },
+        { "name": "the output of a failed check is not shown", "from": ".slice(-TAIL_LENGTH);", "to": ".slice(0, 0);" }
+      ]
+    },
+    {
+      "path": "scripts/shell.mjs",
+      "mutations": [
+        { "name": "the text of a heredoc is read as commands", "from": "        skipHeredocs();", "to": "" },
+        { "name": "a shell inside a shell is not read", "from": "if (SHELLS.has(program)) {", "to": "if (false) {" },
+        { "name": "a substitution in a quoted text is not read", "from": "} else if (text.startsWith(\"$(\", at)) {", "to": "} else if (false) {" },
+        { "name": "git's own options hide its command", "from": "GIT_OPTIONS_WITH_VALUE.has(words[i]) ? 2 : 1", "to": "1" }
+      ]
+    },
+    {
+      "path": "scripts/guard.mjs",
+      "mutations": [
+        { "name": "a file named like an option counts as the option", "from": "args.includes(\"--\") ? args.slice(0, args.indexOf(\"--\")) : args", "to": "args" },
+        { "name": "a forced push by a plus sign passes", "from": "x.startsWith(\"+\") || ", "to": "" }
+      ]
+    }
+  ]
+}

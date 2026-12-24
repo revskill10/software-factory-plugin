@@ -102,6 +102,17 @@ To switch it off in a project, delete `factory.json`.
 - When the time for the checks is over, they are stopped and the commit is refused.
 - It has been tried on Windows only, not yet on macOS or Linux.
 
+## Work on the plugin
+
+The tests need [Bun](https://bun.sh); the plugin itself does not.
+
+```
+bun test
+bun tests/mutate.ts
+```
+
+The second command plants one fault at a time in a copy of the plugin and expects the tests to fail each time.
+
 ## Licence
 
 [MIT](LICENSE)
